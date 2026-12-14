@@ -1,0 +1,60 @@
+# Credentials & Secrets — never commit API keys or DUA tokens
+kaggle.json
+**/kaggle.json
+physionet.json
+**/physionet.json
+*credentials*.json
+.env
+*.pem
+*.key
+
+# Internal Planning, Runbooks, Drafts & Manuscript Workspace (keep out of code repo)
+IMPLEMENTATION_PLAN*.md
+EXECUTION_RUNBOOK*.md
+MANUSCRIPT_DRAFT*.md
+manuscript/
+clean_release/
+
+# Credentialed Datasets & Processed Manifests (PhysioNet & Stanford AIMI DUAs)
+/data/
+!/data/.gitkeep
+*.dcm
+*.dicom
+*.tar
+*.tar.gz
+*.zip
+*_manifest.jsonl
+
+# Checkpoints, Pretrained Weights & Training Logs
+checkpoints/
+logs/
+wandb/
+*.pt
+*.pth
+*.ckpt
+*.onnx
+yolov8*.pt
+
+# DUA Guardrail: Never commit raw ground-truth labels, boxes, masks, or scratch polish outputs
+results/*_gt_*
+results/*_boxes_*
+results/*_masks_*
+results/*_labels_*
+results/jiim_polish_*
+results/phase1_reviewer_audit.json
+
+# Python / Virtualenvs / Build / OS Artifacts
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+src/*.egg-info/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db

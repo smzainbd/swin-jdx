@@ -1,0 +1,93 @@
+# Fixed 14-class VinDr-CXR taxonomy.
+# Adopted directly from the author's own published faithfulness-benchmark paper
+# ("Do deep chest X-ray classifiers explain where they look?", Intelligence-Based
+# Medicine, 2026) for direct cross-paper comparability. All 14 are box-annotated
+# in VinDr-CXR; global_classes is intentionally empty for v1 (see Section 1.2a).
+
+local_classes:
+  - Aortic enlargement
+  - Atelectasis
+  - Calcification
+  - Cardiomegaly
+  - Consolidation
+  - ILD
+  - Infiltration
+  - Lung Opacity
+  - Nodule/Mass
+  - Other lesion
+  - Pleural effusion
+  - Pleural thickening
+  - Pneumothorax
+  - Pulmonary fibrosis
+
+global_classes: []
+
+# Reference support from the prior paper's official 3,000-image test set
+# (n=3,000 consensus test annotations; 12 of 14 classes have n >= 30).
+reference_test_support:
+  Aortic enlargement: 306
+  Atelectasis: 20        # exploratory, n<30
+  Calcification: 48
+  Cardiomegaly: 230
+  Consolidation: 34
+  ILD: 47
+  Infiltration: 63
+  Lung Opacity: 124
+  Nodule/Mass: 74
+  Other lesion: 111
+  Pleural effusion: 98
+  Pleural thickening: 197
+  Pneumothorax: 9         # exploratory, n<30
+  Pulmonary fibrosis: 161
+
+# Exact VinDr-CXR split and consensus-box counts (computed from the dataset manifests).
+# exact deterministic post-consensus counts on the 15,000-image VinDr-CXR training
+# set after 2-of-3 connected-component box consensus and 80/10/10 Sechidis
+# iterative_train_test_split at seed=42: train=12,000, val=1,500, test=1,500).
+# On `test_manifest.jsonl` (`internal_1500`), exactly 8 classes satisfy
+# test_1500 >= 30 (confirmatory family K=8), while 6 rarer classes have
+# test_1500 < 30 and are strictly exploratory (reported with 95% CIs only).
+# For Cardiomegaly (test_1500 = 181), exact mediastinal co-occurrence strata are:
+#   - Stratum A (Y_Aortic_enlargement == 0, isolated Cardiomegaly): n = 51 (powered >= 30)
+#   - Stratum B (Y_Aortic_enlargement == 1, co-occurring):          n = 130
+vindr_train15k_consensus_box_images:
+  Aortic enlargement: {total_15k: 2346, train_12000: 1877, val_1500: 235, test_1500: 234, powered_10pct_split: true}
+  Cardiomegaly:       {total_15k: 1817, train_12000: 1454, val_1500: 182, test_1500: 181, test_no_aortic: 51, test_with_aortic: 130, powered_10pct_split: true}
+  Pulmonary fibrosis: {total_15k: 998,  train_12000: 799,  val_1500: 101, test_1500: 98,  powered_10pct_split: true}
+  Pleural thickening: {total_15k: 799,  train_12000: 640,  val_1500: 79,  test_1500: 80,  powered_10pct_split: true}
+  Pleural effusion:   {total_15k: 630,  train_12000: 504,  val_1500: 64,  test_1500: 62,  powered_10pct_split: true}
+  Lung Opacity:       {total_15k: 508,  train_12000: 409,  val_1500: 50,  test_1500: 49,  powered_10pct_split: true}
+  Nodule/Mass:        {total_15k: 390,  train_12000: 314,  val_1500: 38,  test_1500: 38,  powered_10pct_split: true}
+  Other lesion:       {total_15k: 318,  train_12000: 254,  val_1500: 31,  test_1500: 33,  powered_10pct_split: true}
+  Infiltration:       {total_15k: 235,  train_12000: 191,  val_1500: 23,  test_1500: 21,  powered_10pct_split: false}  # exploratory on internal_1500 (n=21 < 30); powered on official 3k test (n=63)
+  Calcification:      {total_15k: 166,  train_12000: 132,  val_1500: 16,  test_1500: 18,  powered_10pct_split: false}  # exploratory on internal_1500 (n=18 < 30); powered on official 3k test (n=48)
+  ILD:                {total_15k: 151,  train_12000: 121,  val_1500: 15,  test_1500: 15,  powered_10pct_split: false}  # exploratory on internal_1500 (n=15 < 30); powered on official 3k test (n=47)
+  Consolidation:      {total_15k: 119,  train_12000: 96,   val_1500: 11,  test_1500: 12,  powered_10pct_split: false}  # exploratory on internal_1500 (n=12 < 30); powered on official 3k test (n=34)
+  Atelectasis:        {total_15k: 62,   train_12000: 50,   val_1500: 6,   test_1500: 6,   powered_10pct_split: false}  # exploratory on both splits (n=6 / n=20 < 30)
+  Pneumothorax:       {total_15k: 57,   train_12000: 45,   val_1500: 6,   test_1500: 6,   powered_10pct_split: false}  # exploratory on both splits (n=6 / n=9 < 30)
+
+# CheXpert and CheXlocalize external validation mapping and empirical counts.
+# frontal-view support counts and ontology-alignment metadata.
+# Only 3 classes have n >= 30 in BOTH VinDr `internal_1500` and CheXlocalize `test`:
+#   - Cardiomegaly     (VinDr test n=181, CheXlocalize test n=154; ontology_match: exact)
+#   - Pleural effusion (VinDr test n=62,  CheXlocalize test n=105; ontology_match: exact)
+#   - Lung Opacity     (VinDr test n=49,  CheXlocalize test n=271; ontology_match: umbrella_vs_narrow —
+#                       in CheXpert/CheXlocalize, "Airspace Opacity" is a broad superordinate parent
+#                       encompassing Atelectasis, Consolidation, Edema, Pneumonia, and Lung Lesion,
+#                       whereas in VinDr-CXR "Lung Opacity" is a narrower focal/patchy label distinct
+#                       from Consolidation, Infiltration, Atelectasis, and Nodule/Mass).
+chexpert_mapping:
+  Aortic enlargement: {chexpert: null, status: none, chexlocalize: false, test_frontal_pos: 0, test_frontal_masks: 0, val_frontal_pos: 0, powered_external: false, powered_both_domains: false, ontology_match: none}
+  Atelectasis:        {chexpert: Atelectasis, status: confirmed, chexlocalize: true, test_frontal_pos: 158, test_frontal_masks: 157, val_frontal_pos: 75, powered_external: true, powered_both_domains: false, ontology_match: exact}
+  Calcification:      {chexpert: null, status: none, chexlocalize: false, test_frontal_pos: 0, test_frontal_masks: 0, val_frontal_pos: 0, powered_external: false, powered_both_domains: false, ontology_match: none}
+  Cardiomegaly:       {chexpert: Cardiomegaly, status: confirmed, chexlocalize: true, test_frontal_pos: 154, test_frontal_masks: 154, val_frontal_pos: 66, powered_external: true, powered_both_domains: true, ontology_match: exact}
+  Consolidation:      {chexpert: Consolidation, status: confirmed, chexlocalize: true, test_frontal_pos: 29, test_frontal_masks: 29, val_frontal_pos: 32, powered_external: false, powered_both_domains: false, ontology_match: exact}
+  ILD:                {chexpert: null, status: none, chexlocalize: false, test_frontal_pos: 0, test_frontal_masks: 0, val_frontal_pos: 0, powered_external: false, powered_both_domains: false, ontology_match: none}
+  Infiltration:       {chexpert: null, status: none, chexlocalize: false, test_frontal_pos: 0, test_frontal_masks: 0, val_frontal_pos: 0, powered_external: false, powered_both_domains: false, ontology_match: none}
+  Lung Opacity:       {chexpert: Lung Opacity, status: confirmed, chexlocalize: true, test_frontal_pos: 272, test_frontal_masks: 271, val_frontal_pos: 117, powered_external: true, powered_both_domains: true, ontology_match: umbrella_vs_narrow}
+  Nodule/Mass:        {chexpert: Lung Lesion, status: candidate, chexlocalize: true, test_frontal_pos: 9, test_frontal_masks: 9, val_frontal_pos: 1, powered_external: false, powered_both_domains: false, ontology_match: candidate}
+  Other lesion:       {chexpert: null, status: none, chexlocalize: false, test_frontal_pos: 0, test_frontal_masks: 0, val_frontal_pos: 0, powered_external: false, powered_both_domains: false, ontology_match: none}
+  Pleural effusion:   {chexpert: Pleural Effusion, status: confirmed, chexlocalize: true, test_frontal_pos: 105, test_frontal_masks: 105, val_frontal_pos: 64, powered_external: true, powered_both_domains: true, ontology_match: exact}
+  Pleural thickening: {chexpert: Pleural Other, status: candidate, chexlocalize: false, test_frontal_pos: 4, test_frontal_masks: 0, val_frontal_pos: 1, powered_external: false, powered_both_domains: false, ontology_match: candidate}
+  Pneumothorax:       {chexpert: Pneumothorax, status: confirmed, chexlocalize: true, test_frontal_pos: 9, test_frontal_masks: 9, val_frontal_pos: 7, powered_external: false, powered_both_domains: false, ontology_match: exact}
+  Pulmonary fibrosis: {chexpert: null, status: none, chexlocalize: false, test_frontal_pos: 0, test_frontal_masks: 0, val_frontal_pos: 0, powered_external: false, powered_both_domains: false, ontology_match: none}

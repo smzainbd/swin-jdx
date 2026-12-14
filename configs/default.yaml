@@ -1,0 +1,278 @@
+data:
+  image_size: 448
+  smoke_image_size: 224
+  global_label_agreement_rule: majority_vote
+  restore_aspect_from_meta: true
+  primary_vindr_test_split: internal_1500
+  stage_official_vindr_test: true
+  official_vindr_test_role: secondary_benchmark_appendix
+  local_ssd_cache_dir: /content/local_data/images
+  pack_tar_for_colab_ssd: true
+  images_already_letterboxed: false
+  local_ssd_cache_dir_colab: /content/local_data/images
+  local_ssd_cache_dir_local: data/local_images
+  normalize_imagenet: true
+backbone:
+  name: swin_tiny_patch4_window7_224
+  in_chans: 1
+  pretrained: true
+  img_size: 448
+  feature_layout: nhwc
+occurrence_head:
+  input_level: P3
+  pool_type: lse
+  lse_r: 5.0
+box_consensus:
+  rule: union_2of3
+  min_agreeing_readers: 2
+train:
+  batch_size: 8
+  grad_accum_steps: 1
+  gradient_checkpointing: false
+  grad_clip_norm: 1.0
+  early_stopping: false
+  checkpoint_selection_metric: val_powered8_macro_auroc
+  epochs_M2: 25
+  m2_mandatory_seeds:
+  - 42
+  - 1337
+  epochs_M3: 25
+  m3_mandatory_seeds:
+  - 42
+  - 1337
+  epochs_M3b_per_class: 25
+  m3b_cardio_mandatory_seeds:
+  - 42
+  - 1337
+  m3b_pleural_mandatory_seeds:
+  - 42
+  lr_backbone: 1.0e-05
+  lr_head: 0.0001
+  weight_decay: 0.05
+  smoke_test_images: 200
+  smoke_test_epochs: 2
+  smoke_test_overfit_check_steps: 50
+  smoke_test_stratify_by: box_size_extremes
+  checkpoint_every_minutes: 20
+  effective_batch_size: 8
+  amp_dtype: bf16
+  amp_dtype_t4_fallback: fp16
+loss:
+  cls_loss_type: bce_with_logits_pos_weight
+  pos_weight_max: 20.0
+  lambda_faith_max: 1.0
+  lambda_faith_ramp_epochs: 5
+  lambda_cls: 1.0
+  soft_dice_tau_start: 1.0
+  soft_dice_tau_end: 0.25
+  soft_dice_tau: 0.25
+  soft_dice_force_fp32: true
+  soft_dice_center: quantile_box_area
+  soft_dice_min_area_frac: 0.005
+  eval_top_k_pct: 0.2
+  eval_metrics:
+  - miou_area_matched
+  - pixel_auprc
+  - normalized_pixel_auprc
+  - pointing_hit_rate
+  - energy_in_box
+  - miou_top20
+  dice_epsilon: 1.0e-06
+  fusion_rule: lse_logit_average
+stats:
+  bootstrap_resamples: 9999
+  permutation_resamples: 9999
+  report_simultaneous_bonferroni_cis: true
+  per_class_multiplicity_method: bonferroni_simultaneous_ci_and_pvalue
+  tier2_generalization_multiplicity_method: holm_stepdown
+  cluster_bootstrap_unit: image_id
+  auroc_test_method: paired_patient_bootstrap_and_delong
+  m2_two_seed_aggregation: mean_of_per_seed_metrics
+  auroc_primary_family: powered_8_classes
+  min_test_support_n: 30
+  auroc_non_inferiority_margin: -0.02
+  overall_thesis_rule: two_tier_gatekeeping_and_holm_generalization
+  require_positive_delta_vs_each_m2_seed: true
+  retention_ratio_min_denom_ci_low: 0.01
+  bonferroni_recompute: true
+retrieval:
+  k: 5
+  index_metric: l2
+xai_eval:
+  primary_confirmatory_readout: integrated_gradients
+  secondary_readouts:
+  - occurrence_map
+  - grad_cam
+  evaluated_readouts:
+  - integrated_gradients
+  - occurrence_map
+  - grad_cam
+  branch_decomposition:
+    enabled: true
+    branches:
+    - coupled
+    - p5_only
+    - p3_only
+    - occurrence_map
+    report_p5_logit_share: true
+  trivial_spatial_priors:
+    enabled: true
+    report_class_mean_training_box_prior: true
+    report_within_class_permuted_patient_map: true
+  primary_attribution_method: integrated_gradients
+  ig_steps: 24
+  ig_internal_batch_size: 16
+  ig_baseline: zero_or_smoke_validated_mean_p3
+  ig_smoke_test_gate:
+    enabled: true
+    n_val_images: 20
+    max_median_completeness_delta: 0.05
+    fallback_baseline_if_zero_stiff: train_mean_p3_feature
+    fallback_readout_if_still_stiff: occurrence_map
+  ig_channel_reduction: relu_sum
+  log_ig_completeness_delta: true
+  ig_completeness_max_tol: 0.05
+  secondary_attribution_method: grad_cam
+  deletion_insertion:
+    enabled: true
+    mask_steps_pct:
+    - 0
+    - 10
+    - 20
+    - 30
+    - 40
+    - 50
+    - 60
+    - 70
+    - 80
+    - 90
+    - 100
+    baseline: gaussian_blur
+    baseline_blur_sigma_px: 9
+    metric: aopc
+    random_baseline: true
+    normalize_by_initial_prob: true
+    reuses_models_from: m2_m3
+  soft_target:
+    enabled: false
+  retrieval_conditioned_faithfulness:
+    enabled: true
+    framing: feature_space_neighborhood_consistency
+    cross_check_fixed_m2_index: true
+    confirm_min_agreeing_neighbors: 3
+    adjust_for_difficulty_covariates:
+    - log_relative_box_area
+    - predicted_prob
+    - class_id
+  size_complexity_stratification:
+    enabled: true
+    area_metric: relative_box_area
+    split: median
+    primary_metrics:
+    - miou_area_matched
+    - normalized_pixel_auprc
+    - miou_top20
+    secondary_metric: boxes_per_image
+  qualitative_gallery:
+    enabled: true
+    n_panels: 6
+  clinician_read:
+    enabled: false
+    n_images: 40
+    n_raters: 2
+    protocol: blinded_paired_forced_choice
+    shares_sample_with: none
+  ig_internal_batch_size_low_vram: 16
+  ig_low_vram_threshold_gib: 12
+m3b:
+  held_out_classes:
+  - Cardiomegaly
+  - Pleural effusion
+  core_seeds_by_class:
+    Cardiomegaly:
+    - 42
+    - 1337
+    Pleural effusion:
+    - 42
+  within_m3b_multiplicity_method: holm_stepdown
+  exclude_boxes_only: true
+  stratify_by_aortic_enlargement: true
+  primary_comparison: m3b_vs_m2_2seed_mean_paired_with_per_seed_positivity
+  secondary_comparison: m3_full_vs_m3b_retention_paired
+m7:
+  primary_split: chexlocalize_test
+  secondary_auroc_split: chexpert_valid
+  chexpert_split: valid
+  chexpert_frontal_only: true
+  chexlocalize_split: test
+  primary_comparison: m3_vs_m2_2seed_mean_on_chexlocalize_paired_with_per_seed_positivity
+  external_public_baselines:
+    enabled: true
+    models:
+    - densenet121-res224-chex
+    - densenet121-res224-all
+    domain_tags:
+      densenet121-res224-chex: in_domain_chexpert_trained
+      densenet121-res224-all: multi_cohort_trained_incl_chexpert
+      swinjdx_m3: zero_shot_cross_hospital_vindr_trained
+      swinjdx_m2: zero_shot_cross_hospital_vindr_trained
+    include_chexlocalize_human_benchmark: true
+    human_benchmark_file: hb_segmentations_test.json
+  did_shared_classes_only: true
+  did_primary_set: doubly_powered_shared
+  did_doubly_powered_classes:
+  - Cardiomegaly
+  - Pleural effusion
+  - Lung Opacity
+  did_strict_ontology_classes:
+  - Cardiomegaly
+  - Pleural effusion
+  did_weighting: doubly_powered_equal_and_effective_n
+serve:
+  public_demo_readout: occurrence_map
+  return_training_images_in_retrieval: false
+  example_images_license: open_cc0_or_cc_by_only
+split:
+  method: iterative_train_test_split
+  train_frac: 0.8
+  val_frac: 0.1
+  test_frac: 0.1
+  seed: 42
+robustness:
+  seed_replication:
+    m2_second_seed_mandatory: true
+    m3_second_seed_mandatory: true
+    m3b_cardio_second_seed_mandatory: true
+    m3b_pleural_first_seed_mandatory: true
+    core_mandatory_runs: 9
+    optional_full_replication_enabled: false
+    seeds:
+    - 42
+    - 1337
+    targets:
+    - m2
+    - m3
+    - m3b
+    optional_tenth_run: M3b_pleural_s1337
+version: '4.0'
+gate0:
+  enabled: true
+  eval_splits_only:
+  - val_manifest.jsonl
+  - chexlocalize_val
+  forbid_test_split_reads: true
+  require_p5_only_miou_gain: true
+  require_chexlocalize_val_gain: true
+  min_val_powered8_auroc_delta: -0.02
+cnn_control:
+  enabled: true
+  gated_on_gate0: true
+  backbone_name: convnext_tiny.fb_in22k_ft_in1k
+  in_chans: 1
+  feature_layout: nchw
+  p3_to_p5_stages:
+  - stages_2
+  - stages_3
+  seeds:
+  - 42
+  epochs: 25
