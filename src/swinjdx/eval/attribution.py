@@ -26,7 +26,10 @@ Implements:
    delta_comp > 0.05 at S=48; or locks `occurrence_map` (M_c) before touching any test split.
 """
 from __future__ import annotations
-from typing import Any, Sequence
+
+from collections.abc import Sequence
+from typing import Any
+
 import numpy as np
 from PIL import Image
 

@@ -20,14 +20,15 @@ import os
 import random
 import subprocess
 import time
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 import numpy as np
 
 try:
     import torch
-    import torch.nn as nn
+    from torch import nn
     from torch.utils.data import DataLoader
 except ImportError:  # pragma: no cover - sandbox without torch
     torch = None  # type: ignore[assignment]

@@ -22,7 +22,6 @@ from typing import Any
 
 import numpy as np
 
-
 FORBIDDEN_DUA_COLUMNS = {
     "y_true",
     "gt_label",
@@ -116,6 +115,7 @@ def main() -> None:
     args = parser.parse_args()
 
     import torch
+
     from swinjdx.data.chexlocalize import CheXlocalizeDataset
     from swinjdx.data.dataset import CXRDataset
     from swinjdx.eval.attribution import (

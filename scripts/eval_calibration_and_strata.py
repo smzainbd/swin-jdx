@@ -143,13 +143,18 @@ def compute_calibration_and_op(
         p_cal = np.stack([df[f"prob_cal_c{c:02d}"].to_numpy(dtype=np.float64) for c in range(14)], axis=1)
         t_val = float(df["t_val"].iloc[0])
 
-        def _metrics_over(indices: list[int]) -> dict[str, Any]:
+        def _metrics_over(
+            indices: list[int],
+            y_arr: np.ndarray,
+            p_raw_arr: np.ndarray,
+            p_cal_arr: np.ndarray,
+        ) -> dict[str, Any]:
             ece_raw, ece_cal, brier_raw, brier_cal, nll_raw, nll_cal, s90, sp90 = [], [], [], [], [], [], [], []
             eps = 1e-7
             for c in indices:
-                yt = y_mat[:, c]
-                pr = np.clip(p_raw[:, c], eps, 1.0 - eps)
-                pc = np.clip(p_cal[:, c], eps, 1.0 - eps)
+                yt = y_arr[:, c]
+                pr = np.clip(p_raw_arr[:, c], eps, 1.0 - eps)
+                pc = np.clip(p_cal_arr[:, c], eps, 1.0 - eps)
                 er, _ = compute_ece(yt, pr, n_bins=10)
                 ec, _ = compute_ece(yt, pc, n_bins=10)
                 ece_raw.append(er)
@@ -174,8 +179,8 @@ def compute_calibration_and_op(
 
         out[rid] = {
             "t_val": round(t_val, 4),
-            "powered8": _metrics_over(powered8_idx),
-            "all14": _metrics_over(list(range(14))),
+            "powered8": _metrics_over(powered8_idx, y_mat, p_raw, p_cal),
+            "all14": _metrics_over(list(range(14)), y_mat, p_raw, p_cal),
         }
 
         if rid == "m3_s42":
@@ -223,7 +228,7 @@ def load_vindr_pair_df(results_dir: Path) -> pd.DataFrame:
     m3c_dfs = {f"s{s}": pd.read_csv(results_dir / f"per_image_loc_scores_m3_cnn_s{s}_test_manifest.csv") for s in seeds if (results_dir / f"per_image_loc_scores_m3_cnn_s{s}_test_manifest.csv").is_file()}
 
     cols = ("coupled_miou_area", "p5_miou_area", "mc_miou_area", "coupled_pointing_hr", "delta_raopc_excess")
-    df = m3_dfs[sorted(m3_dfs.keys())[0]][keys].copy()
+    df = m3_dfs[min(m3_dfs.keys())][keys].copy()
     df = df.merge(_merge_seed_means(m2_dfs, cols, "m2_"), on=["image_id", "class_idx"], how="inner")
     df = df.merge(_merge_seed_means(m3_dfs, cols, "m3_"), on=["image_id", "class_idx"], how="inner")
     df = df.merge(
@@ -253,7 +258,7 @@ def compute_non_fixed_and_residual(results_dir: Path, vindr_df: pd.DataFrame) ->
         miou_res = cluster_paired_ci_and_pvalue(sub, col_on="m3_coupled_miou_area", col_off="prior_miou_area", n_resamples=5000, seed=42)
         hr_res = cluster_paired_ci_and_pvalue(sub, col_on="m3_coupled_pointing_hr", col_off="prior_pointing_hr", n_resamples=5000, seed=43)
         return {
-            "n_instances": int(len(sub)),
+            "n_instances": len(sub),
             "n_clusters": int(sub["image_id"].nunique()),
             "prior_miou": round(float(sub["prior_miou_area"].mean()), 4),
             "prior_hr": round(float(sub["prior_pointing_hr"].mean()), 4),
@@ -281,7 +286,7 @@ def compute_non_fixed_and_residual(results_dir: Path, vindr_df: pd.DataFrame) ->
     priors = pd.read_csv(results_dir / "control_spatial_priors.csv")
     pr_c = priors[(priors["dataset"] == "chexlocalize_pixel") & (priors["prior_type"] == "class_mean")]
 
-    cdf = m3_c_dfs[sorted(m3_c_dfs.keys())[0]][["image_id", "class_idx", "class_name"]].copy()
+    cdf = m3_c_dfs[min(m3_c_dfs.keys())][["image_id", "class_idx", "class_name"]].copy()
     cdf = cdf.merge(
         _merge_seed_means(m2_c_dfs, ("coupled_miou_area",), "m2_").rename(columns={"m2_coupled_miou_area": "m2_coupled_miou"}),
         on=["image_id", "class_idx"],
@@ -315,7 +320,7 @@ def compute_non_fixed_and_residual(results_dir: Path, vindr_df: pd.DataFrame) ->
         "vindr_all": _boot_prior(vindr_df),
         "vindr_ex_cardio_aorta": _boot_prior(non_fixed_v),
         "chexlocalize_pixel_all": {
-            "n_instances": int(len(cdf)),
+            "n_instances": len(cdf),
             "prior_miou": round(float(cdf["prior_miou"].mean()), 4),
             "prior_hr": round(float(cdf["prior_hr"].mean()), 4),
             "xrv_miou": round(float(cdf["xrv_miou"].mean()), 4),
@@ -330,7 +335,7 @@ def compute_non_fixed_and_residual(results_dir: Path, vindr_df: pd.DataFrame) ->
             "residual_miou_ci95": [round(c_all_res["ci95_low"], 4), round(c_all_res["ci95_high"], 4)],
         },
         "chexlocalize_pixel_ex_cardio": {
-            "n_instances": int(len(non_cardio_c)),
+            "n_instances": len(non_cardio_c),
             "prior_miou": round(float(non_cardio_c["prior_miou"].mean()), 4),
             "prior_hr": round(float(non_cardio_c["prior_hr"].mean()), 4),
             "xrv_miou": round(float(non_cardio_c["xrv_miou"].mean()), 4),
@@ -363,7 +368,7 @@ def compute_per_class_cis(vindr_df: pd.DataFrame, class_list: list[str], powered
             "class_idx": c_idx,
             "class_name": c_name,
             "powered8": c_idx in powered8_idx,
-            "n_instances": int(len(sub)),
+            "n_instances": len(sub),
             "m2_miou": round(float(sub["m2_coupled_miou_area"].mean()), 4),
             "m3_miou": round(float(sub["m3_coupled_miou_area"].mean()), 4),
             "delta_miou": round(res["delta"], 4),
@@ -386,7 +391,7 @@ def compute_size_stratified(vindr_df: pd.DataFrame) -> list[dict[str, Any]]:
         sub = vindr_df[(vindr_df["relative_box_area"] >= lo) & (vindr_df["relative_box_area"] < hi)]
         rows.append({
             "size_bin": label,
-            "n_instances": int(len(sub)),
+            "n_instances": len(sub),
             "frac_of_test": round(float(len(sub) / len(vindr_df)), 4),
             "m2_coupled_miou": round(float(sub["m2_coupled_miou_area"].mean()), 4),
             "m3_coupled_miou": round(float(sub["m3_coupled_miou_area"].mean()), 4),
@@ -461,7 +466,7 @@ def compute_h3_box_overlap_and_isolated(
     m3bc_dfs = {f"s{s}": pd.read_csv(results_dir / f"per_image_loc_scores_m3b_cardio_s{s}_test_manifest.csv") for s in seeds if (results_dir / f"per_image_loc_scores_m3b_cardio_s{s}_test_manifest.csv").is_file()}
     m3bp_dfs = {f"s{s}": pd.read_csv(results_dir / f"per_image_loc_scores_m3b_pleural_s{s}_test_manifest.csv") for s in seeds if (results_dir / f"per_image_loc_scores_m3b_pleural_s{s}_test_manifest.csv").is_file()}
 
-    base_df = m2_dfs[sorted(m2_dfs.keys())[0]]
+    base_df = m2_dfs[min(m2_dfs.keys())]
     by_img = base_df.groupby("image_id")["class_name"].apply(set).to_dict()
     m2_mean_df = _merge_seed_means(m2_dfs, ("coupled_miou_area",), "m2_")
     m3bc_mean_df = _merge_seed_means(m3bc_dfs, ("coupled_miou_area",), "m3b_")
@@ -483,7 +488,7 @@ def compute_h3_box_overlap_and_isolated(
         "train_box_overlap_top5": overlap_summary,
         "isolated_test_subsets": {
             "cardiomegaly_no_aortic_enlargement": {
-                "n_instances": int(len(cdf_iso)),
+                "n_instances": len(cdf_iso),
                 "m2_miou": round(float(cdf_iso["m2"].mean()), 4),
                 "m3b_miou": round(float(cdf_iso["m3b"].mean()), 4),
                 "delta": round(c_iso_stat["delta"], 4),
@@ -491,7 +496,7 @@ def compute_h3_box_overlap_and_isolated(
                 "p_str": format_p_floor(c_iso_stat["p_value"], n_resamples=5000),
             },
             "pleural_effusion_no_pleural_thickening": {
-                "n_instances": int(len(pdf_iso)),
+                "n_instances": len(pdf_iso),
                 "m2_miou": round(float(pdf_iso["m2"].mean()), 4),
                 "m3b_miou": round(float(pdf_iso["m3b"].mean()), 4),
                 "delta": round(p_iso_stat["delta"], 4),
@@ -588,7 +593,6 @@ def write_table6(
 ) -> None:
     va = non_fixed["vindr_all"]
     vn = non_fixed["vindr_ex_cardio_aorta"]
-    ca = non_fixed["chexlocalize_pixel_all"]
     cn = non_fixed["chexlocalize_pixel_ex_cardio"]
 
     def _mean_cal(prefix: str) -> tuple[dict[str, float], int]:

@@ -4,10 +4,11 @@ Run via `pytest tests/` or `PYTHONPATH=src python3 tests/test_box_consensus.py`.
 """
 import os
 import sys
+
 import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
-from swinjdx.data.box_consensus import union_consensus_boxes, summarize_fusion
+from swinjdx.data.box_consensus import summarize_fusion, union_consensus_boxes
 
 
 def make_synthetic_boxes():

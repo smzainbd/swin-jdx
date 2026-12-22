@@ -15,12 +15,14 @@ Implements:
    required for 24/48-step Layer Integrated Gradients w.r.t. P3.
 """
 from __future__ import annotations
+
 from typing import Any
+
 import numpy as np
 
 try:
     import torch
-    import torch.nn as nn
+    from torch import nn
     _HAS_TORCH = True
 except ImportError:
     torch = None  # type: ignore
@@ -74,19 +76,20 @@ if _HAS_TORCH:
             if (not self._is_convnext) and (img_size % 224 != 0):
                 raise ValueError(f"Swin-Tiny requires img_size divisible by 224, got {img_size}")
 
-            create_kwargs = dict(
-                pretrained=bool(cfg["backbone"].get("pretrained", True)),
-                in_chans=int(cfg["backbone"].get("in_chans", 1)),
-                features_only=True,
-                out_indices=(1, 2, 3),  # [P3 (stride 8, C=192), P4 (stride 16, C=384), P5 (stride 32, C=768)]
-            )
+            create_kwargs = {
+                "pretrained": bool(cfg["backbone"].get("pretrained", True)),
+                "in_chans": int(cfg["backbone"].get("in_chans", 1)),
+                "features_only": True,
+                "out_indices": (1, 2, 3),  # [P3 (stride 8, C=192), P4 (stride 16, C=384), P5 (stride 32, C=768)]
+            }
             if not self._is_convnext:
                 create_kwargs["img_size"] = img_size
 
             self.backbone = timm.create_model(backbone_name, **create_kwargs)
-            if bool(cfg.get("train", {}).get("gradient_checkpointing", False)):
-                if hasattr(self.backbone, "set_grad_checkpointing"):
-                    self.backbone.set_grad_checkpointing(True)
+            if bool(cfg.get("train", {}).get("gradient_checkpointing", False)) and hasattr(
+                self.backbone, "set_grad_checkpointing"
+            ):
+                self.backbone.set_grad_checkpointing(True)
             self.p3_norm = nn.LayerNorm(192)
             self.p5_norm = nn.LayerNorm(768)
             self.occurrence_head = nn.Conv2d(192, n_classes, kernel_size=1)
@@ -94,7 +97,7 @@ if _HAS_TORCH:
             self.lse_r = float(cfg.get("occurrence_head", {}).get("lse_r", 5.0))
 
         @staticmethod
-        def _apply_token_norm(feat_nchw: torch.Tensor, ln: "nn.LayerNorm") -> torch.Tensor:
+        def _apply_token_norm(feat_nchw: torch.Tensor, ln: nn.LayerNorm) -> torch.Tensor:
             """Apply per-token LayerNorm over the channel axis of an NCHW tensor."""
             return ln(feat_nchw.permute(0, 2, 3, 1)).permute(0, 3, 1, 2).contiguous()
 

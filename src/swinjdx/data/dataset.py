@@ -20,10 +20,13 @@ Implements:
    and applies ImageNet grayscale normalization `(x - 0.449) / 0.226` when enabled.
 """
 from __future__ import annotations
+
 import json
 import multiprocessing
 import os
-from typing import Any, Sequence
+from collections.abc import Sequence
+from typing import Any
+
 import numpy as np
 from PIL import Image, ImageEnhance
 

@@ -13,17 +13,18 @@ Run via `pytest tests/` or `PYTHONPATH=src python3 tests/test_losses.py`.
 """
 import os
 import sys
+
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
+from swinjdx.eval.localization import miou_area_matched
 from swinjdx.losses.faithfulness import (
+    box_area_quantile_soft_dice_loss,
     compute_clamped_pos_weight,
+    compute_soft_dice_grad_wrt_map_numpy,
     linear_faithfulness_weight,
     soft_dice_tau_schedule,
-    compute_soft_dice_grad_wrt_map_numpy,
-    box_area_quantile_soft_dice_loss,
 )
-from swinjdx.eval.localization import miou_area_matched
 
 
 def test_pos_weight_clamping_and_schedule():
@@ -135,7 +136,7 @@ def test_mislocated_map_gradient_and_fp16_safety_and_overfit():
     # Verify annealed tau (1.0 -> 0.25) converges to miou_area_matched == 1.0
     for step in range(n_steps):
         tau_t = soft_dice_tau_schedule(step, total_epochs=n_steps, tau_start=1.0, tau_end=0.25)
-        loss_t, grad_t = compute_soft_dice_grad_wrt_map_numpy(a_work, y, tau=tau_t)
+        _loss_t, grad_t = compute_soft_dice_grad_wrt_map_numpy(a_work, y, tau=tau_t)
         a_work -= lr * grad_t
 
     iou_final = miou_area_matched(a_work, y)

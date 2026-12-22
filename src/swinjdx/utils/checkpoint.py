@@ -8,6 +8,7 @@ Reproducible checkpoint management:
    its exact code commit and hyperparameter state.
 """
 from __future__ import annotations
+
 import copy
 import os
 import subprocess
@@ -25,7 +26,7 @@ def get_git_sha(cwd: str | None = None) -> str:
             timeout=2.0,
         ).strip()
         return out if out else "unknown"
-    except Exception:
+    except (OSError, subprocess.SubprocessError):
         return "unknown"
 
 

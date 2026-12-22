@@ -13,6 +13,7 @@ Run via `pytest tests/` or `PYTHONPATH=src python3 tests/test_localization_and_a
 """
 import os
 import sys
+
 import numpy as np
 import pandas as pd
 
@@ -20,30 +21,28 @@ ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT_DIR, "src"))
 sys.path.insert(0, os.path.join(ROOT_DIR, "scripts"))
 
-from swinjdx.eval.localization import (
-    miou_area_matched,
-    miou_top20,
-    pixel_auprc,
-    normalized_pixel_auprc,
-    pointing_hit_rate,
-    energy_in_box,
-    evaluate_instance_localization,
-    compute_class_mean_prior_map,
-    evaluate_against_spatial_priors,
-    map_torchxrayvision_targets_to_vindr,
-    evaluate_external_baseline_predictions,
-)
-from swinjdx.eval.attribution import (
-    compute_layer_ig,
-    compute_grad_cam_p3,
-    extract_intrinsic_occurrence_map,
-    evaluate_smoke_ig_completeness_gate,
-    compute_branch_attribution_decomposition,
-)
-from swinjdx.eval.aopc import evaluate_instance_deletion_aopc
-from swinjdx.models.swin_jdx import SwinJDXLiteNumpyRef
 from make_tables import validate_dua_safe_score_csv
 from run_yolo_baseline import rasterize_predictions
+
+from swinjdx.eval.aopc import evaluate_instance_deletion_aopc
+from swinjdx.eval.attribution import (
+    compute_branch_attribution_decomposition,
+    compute_grad_cam_p3,
+    compute_layer_ig,
+    evaluate_smoke_ig_completeness_gate,
+    extract_intrinsic_occurrence_map,
+)
+from swinjdx.eval.localization import (
+    compute_class_mean_prior_map,
+    energy_in_box,
+    evaluate_against_spatial_priors,
+    evaluate_external_baseline_predictions,
+    evaluate_instance_localization,
+    map_torchxrayvision_targets_to_vindr,
+    normalized_pixel_auprc,
+    pointing_hit_rate,
+)
+from swinjdx.models.swin_jdx import SwinJDXLiteNumpyRef
 
 
 def test_oracle_localization_metrics_and_small_box_ceiling():

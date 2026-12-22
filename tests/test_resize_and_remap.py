@@ -4,14 +4,15 @@ Run via `pytest tests/` or `PYTHONPATH=src python3 tests/test_resize_and_remap.p
 """
 import os
 import sys
-from PIL import Image, ImageDraw
+
 import numpy as np
+from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
 from swinjdx.data.resize_and_remap import (
     compute_resize_params,
-    resize_and_pad_image,
     remap_box,
+    resize_and_pad_image,
 )
 
 

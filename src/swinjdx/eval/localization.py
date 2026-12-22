@@ -15,7 +15,9 @@ Implements:
            localization from any learned static class position prior!).
 """
 from __future__ import annotations
+
 from typing import Any
+
 import numpy as np
 
 
@@ -68,7 +70,7 @@ def miou_top20(heatmap: Any, gt_mask: Any, top_k_pct: float = 0.20) -> float:
     y = (_to_2d_numpy(gt_mask) > 0.5).astype(np.float64)
     if int(np.sum(y)) == 0:
         return float("nan")
-    k_top = max(1, int(round(float(top_k_pct) * a.size)))
+    k_top = max(1, round(float(top_k_pct) * a.size))
     pred_bin = _top_k_binary_mask(a, k_top)
     return _binary_iou(pred_bin, y)
 

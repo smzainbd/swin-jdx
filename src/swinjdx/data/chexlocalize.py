@@ -16,8 +16,9 @@ from __future__ import annotations
 
 import json
 import os
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 import numpy as np
 from PIL import Image
@@ -103,14 +104,16 @@ def decode_coco_rle(rle: dict[str, Any] | list[dict[str, Any]]) -> np.ndarray:
     counts = rle["counts"]
 
     # Fast path if pycocotools is installed
+    decoded = None
     try:
         from pycocotools import mask as mask_utils  # type: ignore[import-not-found]
 
         rle_in = {"size": [h, w], "counts": counts.encode("ascii") if isinstance(counts, str) else counts}
         decoded = mask_utils.decode(rle_in)
+    except (ImportError, ValueError, TypeError, KeyError):
+        decoded = None
+    if decoded is not None:
         return (np.asarray(decoded) > 0).astype(np.uint8)
-    except Exception:  # noqa: BLE001
-        pass
 
     if isinstance(counts, (str, bytes, bytearray)):
         return _decode_coco_compressed_rle_numpy(counts, h, w)
@@ -293,7 +296,7 @@ class CheXlocalizeDataset(_BaseDataset):  # type: ignore[misc]
         for c_idx, (_v_name, aliases) in self.vindr_to_chex.items():
             rle_obj = None
             for alias in aliases:
-                if alias in seg_dict and seg_dict[alias]:
+                if seg_dict.get(alias):
                     rle_obj = seg_dict[alias]
                     break
             if rle_obj is None:

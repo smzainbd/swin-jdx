@@ -180,6 +180,7 @@ def test_stats_single_class_delong_jackknife_matches_exact_delong() -> None:
 
 def test_make_tables_validates_m7_and_generates_confirmatory_stats(tmp_path: Path) -> None:
     import json
+
     import pandas as pd
 
     spec = importlib.util.spec_from_file_location("make_tables", "scripts/make_tables.py")

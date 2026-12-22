@@ -20,7 +20,6 @@ from swinjdx.models.swin_jdx import SwinJDXLite
 from swinjdx.training.trainer import run_training, validate_effective_batch_size
 from swinjdx.utils.config import load_class_taxonomy, load_config
 
-
 RUN_SPECS = {
     "m2": {"lambda_faith": 0.0, "held_out": None, "is_cnn": False},
     "m3": {"lambda_faith": 1.0, "held_out": None, "is_cnn": False},

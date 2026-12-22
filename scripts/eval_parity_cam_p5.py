@@ -25,8 +25,8 @@ SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
-from eval_full import fit_temperature_on_val, write_dua_safe_csv  # noqa: E402
-from train_gain_baseline import GainSwinClassifier  # noqa: E402
+from eval_full import fit_temperature_on_val, write_dua_safe_csv
+from train_gain_baseline import GainSwinClassifier
 
 
 def _binary_iou(pred_mask: np.ndarray, gt_mask: np.ndarray) -> float:

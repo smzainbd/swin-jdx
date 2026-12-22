@@ -8,10 +8,11 @@ Run via `pytest tests/` or `PYTHONPATH=src python3 tests/test_models.py`.
 """
 import os
 import sys
+
 import numpy as np
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
-from swinjdx.models.swin_jdx import to_nchw, lse_spatial_pool, SwinJDXLiteNumpyRef
+from swinjdx.models.swin_jdx import SwinJDXLiteNumpyRef, lse_spatial_pool, to_nchw
 
 
 def test_to_nchw_permutation():

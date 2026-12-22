@@ -8,12 +8,15 @@ physionet.json
 *.pem
 *.key
 
-# Internal Planning, Runbooks, Drafts & Manuscript Workspace (keep out of code repo)
+# Internal Planning, Runbooks, Drafts, Tooling & Manuscript Workspace
 IMPLEMENTATION_PLAN*.md
 EXECUTION_RUNBOOK*.md
 MANUSCRIPT_DRAFT*.md
 manuscript/
 clean_release/
+_archive_to_delete/
+.claude/
+.cursor/
 
 # Credentialed Datasets & Processed Manifests (PhysioNet & Stanford AIMI DUAs)
 /data/

@@ -4,12 +4,13 @@ Run via `pytest tests/` or `PYTHONPATH=src python3 tests/test_label_aggregation.
 """
 import os
 import sys
+
 import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
 from swinjdx.data.label_aggregation import (
-    aggregate_image_labels,
     add_no_finding_images,
+    aggregate_image_labels,
     validate_reader_counts,
 )
 

@@ -28,8 +28,8 @@ import tarfile
 import tempfile
 import threading
 import time
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 import numpy as np
 import requests
@@ -53,7 +53,7 @@ _THREAD_LOCAL = threading.local()
 def _login_physionet_session(sess: requests.Session, user: str, pwd: str) -> bool:
     """Authenticate via PhysioNet Django login form (supports both username and email)."""
     login_url = "https://physionet.org/login/"
-    r_get = sess.get(login_url, timeout=30)
+    sess.get(login_url, timeout=30)
     csrf = sess.cookies.get("csrftoken", "")
     if not csrf:
         return False
@@ -146,8 +146,8 @@ def dicom_bytes_to_letterbox_png(
     pil_img = Image.fromarray(img_u8)
 
     scale = min(target_size / orig_w, target_size / orig_h)
-    new_w = max(1, int(round(orig_w * scale)))
-    new_h = max(1, int(round(orig_h * scale)))
+    new_w = max(1, round(orig_w * scale))
+    new_h = max(1, round(orig_h * scale))
     resized = pil_img.resize((new_w, new_h), Image.Resampling.LANCZOS)
 
     canvas = Image.new("L", (target_size, target_size), color=0)
@@ -246,33 +246,33 @@ def process_split_in_shards(
         shard_meta: list[dict[str, object]] = []
         failures: list[tuple[str, str]] = []
 
-        with tarfile.open(local_tar, "w") as tf:
-            with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
-                futs = [
-                    ex.submit(
-                        download_and_convert_one, user, pwd, split_dir, img_id, target_size
+        with (
+            tarfile.open(local_tar, "w") as tf,
+            concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex,
+        ):
+            futs = [
+                ex.submit(
+                    download_and_convert_one, user, pwd, split_dir, img_id, target_size
+                )
+                for img_id in batch
+            ]
+            for done_cnt, fut in enumerate(concurrent.futures.as_completed(futs), start=1):
+                img_id, png_bytes, ow, oh, photo, err = fut.result()
+                if err or png_bytes is None:
+                    failures.append((img_id, str(err)))
+                else:
+                    info = tarfile.TarInfo(name=f"images/{img_id}.png")
+                    info.size = len(png_bytes)
+                    tf.addfile(info, io.BytesIO(png_bytes))
+                    shard_meta.append(
+                        {
+                            "image_id": img_id,
+                            "split_dir": split_dir,
+                            "orig_w": ow,
+                            "orig_h": oh,
+                            "photometric": photo,
+                        }
                     )
-                    for img_id in batch
-                ]
-                done_cnt = 0
-                for fut in concurrent.futures.as_completed(futs):
-                    done_cnt += 1
-                    img_id, png_bytes, ow, oh, photo, err = fut.result()
-                    if err or png_bytes is None:
-                        failures.append((img_id, str(err)))
-                    else:
-                        info = tarfile.TarInfo(name=f"images/{img_id}.png")
-                        info.size = len(png_bytes)
-                        tf.addfile(info, io.BytesIO(png_bytes))
-                        shard_meta.append(
-                            {
-                                "image_id": img_id,
-                                "split_dir": split_dir,
-                                "orig_w": ow,
-                                "orig_h": oh,
-                                "photometric": photo,
-                            }
-                        )
                     if done_cnt % 25 == 0 or done_cnt == len(batch):
                         dt = max(time.time() - t0, 1e-3)
                         print(

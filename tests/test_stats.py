@@ -9,23 +9,24 @@ Run via `pytest tests/` or `PYTHONPATH=src python3 tests/test_stats.py`.
 """
 import os
 import sys
+
 import numpy as np
 import pandas as pd
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
 from swinjdx.eval.stats import (
-    fast_roc_auc,
-    paired_single_class_ci_and_pvalue,
-    cluster_paired_ci_and_pvalue,
-    fast_delong_paired_test,
-    paired_auroc_ci_and_delong,
-    check_two_seed_consistency,
     check_multi_seed_consistency,
+    check_two_seed_consistency,
+    cluster_paired_ci_and_pvalue,
     evaluate_m3b_dual_anatomy_holm,
+    fast_delong_paired_test,
+    fast_roc_auc,
     holm_stepdown_tier2_gate,
+    paired_auroc_ci_and_delong,
+    paired_single_class_ci_and_pvalue,
     simulate_tier1_ni_gate_power,
 )
-from swinjdx.utils.config import load_config, load_class_taxonomy
+from swinjdx.utils.config import load_class_taxonomy, load_config
 
 
 def test_single_and_cluster_bca_bootstrap():

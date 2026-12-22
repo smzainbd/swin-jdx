@@ -20,6 +20,7 @@ restoring the true native aspect ratio in a single bilinear resample so that
 `remap_box(..., orig_w, orig_h, target_size)` aligns pixel-for-pixel.
 """
 from __future__ import annotations
+
 from PIL import Image
 
 

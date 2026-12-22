@@ -34,10 +34,13 @@ Implements:
 """
 
 from __future__ import annotations
-from typing import Sequence
+
+from collections.abc import Sequence
+from typing import Any
+
 import numpy as np
 import pandas as pd
-from scipy.stats import bootstrap, permutation_test, norm, rankdata
+from scipy.stats import bootstrap, norm, permutation_test, rankdata
 
 
 def fast_roc_auc(y_true_1d: np.ndarray, y_score_1d: np.ndarray) -> float:
@@ -148,7 +151,7 @@ def paired_single_class_ci_and_pvalue(
     )
     p_raw = float(perm.pvalue)
     return {
-        "n_images": int(len(diff)),
+        "n_images": len(diff),
         "delta": point_est,
         "ci95_low": ci95_low,
         "ci95_high": ci95_high,

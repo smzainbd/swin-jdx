@@ -18,5 +18,8 @@ jobs:
       - name: Install package and test dependencies
         run: pip install -e ".[dev]"
 
+      - name: Run ruff linter
+        run: ruff check src/ tests/ scripts/
+
       - name: Run pytest suite on top-level tests/
         run: pytest tests/

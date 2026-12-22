@@ -7,7 +7,6 @@ and booktabs LaTeX tables from SwinJDX confirmatory results.
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 import time
 from pathlib import Path
@@ -260,7 +259,7 @@ def build_error_analysis(
 
     err_summary = {
         "worst30_stats": {
-            "n_failures": int(len(worst30)),
+            "n_failures": len(worst30),
             "class_counts": {str(k): int(v) for k, v in worst30["class_name"].value_counts().items()},
             "median_box_area_worst30": float(worst30["relative_box_area"].median()),
             "mean_box_area_worst30": float(worst30["relative_box_area"].mean()),
@@ -318,9 +317,8 @@ def benchmark_model_efficiency(cfg: dict[str, Any], results_dir: Path, device: t
         train_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
 
         x = torch.randn(1, in_chans, img_size, img_size, device=device)
-        with FlopCounterMode(display=False) as fc:
-            with torch.inference_mode():
-                _ = model(x)
+        with FlopCounterMode(display=False) as fc, torch.inference_mode():
+            _ = model(x)
         gflops = float(fc.get_total_flops()) / 1e9
 
         latencies: dict[str, dict[str, float]] = {}
@@ -468,7 +466,7 @@ def plot_fig1(stats_summary: dict[str, Any], fig_dir: Path) -> None:
             va="bottom",
             fontsize=8.3,
             color=OKABE["dark"],
-            bbox=dict(facecolor="white", edgecolor="none", pad=1.2, alpha=0.88),
+            bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.2, "alpha": 0.88},
         )
 
     ax2.axvline(-0.02, color="#B22222", linestyle="--", linewidth=1.5, label="NI Margin (-0.020)")
@@ -542,7 +540,7 @@ def plot_fig2(
     mious = [m[1] for m in methods]
     hrs = [0.0 if np.isnan(m[2]) else m[2] for m in methods]
 
-    b1 = ax2.bar(x - w / 2, mious, width=w, color=OKABE["blue"], label="Area-Matched mIoU")
+    ax2.bar(x - w / 2, mious, width=w, color=OKABE["blue"], label="Area-Matched mIoU")
     b2 = ax2.bar(x + w / 2, hrs, width=w, color=OKABE["orange"], label="Pointing Hit Rate")
     for idx, val in enumerate(mious):
         if np.isfinite(val):
@@ -801,7 +799,7 @@ def plot_fig4_qualitative(
                 iou_v = miou_area_matched(hm_raw, gt_mask)
                 hr_v = pointing_hit_rate(hm_raw, gt_mask)
                 prefix = "M2 " if c_col == 1 else ("" if c_col == 0 else f"{g_label} ")
-                ax.set_title(f"{prefix}mIoU={iou_v:.3f} | HR={int(round(hr_v))}", fontsize=8.3, pad=3)
+                ax.set_title(f"{prefix}mIoU={iou_v:.3f} | HR={round(hr_v)}", fontsize=8.3, pad=3)
             else:
                 ax.set_title(f"{c_name}", fontsize=8.5, pad=3)
             ax.set_xticks([])
@@ -1074,7 +1072,7 @@ def write_latex_tables(
         f"Median Layer-IG $\\delta_{{\\mathrm{{comp}}}}$ & {gate0_v40['median_ig_completeness_delta']:.4f} & {gate0_v41['median_ig_completeness_delta']:.5f} \\\\",
         f"M3 P3-Head Val AUROC & {v40_p3} & {gate0_v41['val_p3_auroc_m3']:.4f} \\\\",
         f"M3 Logit Branch Corr.\\ $\\rho(z_{{P5}}, z_{{P3}})$ & {v40_corr} & ${gate0_v41['val_corr_p5_p3_m3']:+.4f}$ \\\\",
-        f"Pre-Registered Gate-0 Verdict & NO-GO & GO (5/5 passed) \\\\",
+        "Pre-Registered Gate-0 Verdict & NO-GO & GO (5/5 passed) \\\\",
         r"\bottomrule",
         r"\end{tabular}",
         r"\end{table}",

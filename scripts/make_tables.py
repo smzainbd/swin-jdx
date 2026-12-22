@@ -17,13 +17,11 @@ from __future__ import annotations
 import argparse
 import glob
 import json
-import os
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 import numpy as np
 import pandas as pd
-
 
 PROHIBITED_GT_COLUMNS = frozenset({
     "y_true",

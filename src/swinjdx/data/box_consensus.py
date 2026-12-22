@@ -47,8 +47,8 @@ row per class, so this is a safe, non-breaking change — verified against
 src/data/test_box_consensus.py plus new multi-instance test cases below.
 """
 from __future__ import annotations
-import pandas as pd
 
+import pandas as pd
 
 REQUIRED_COLUMNS = ["image_id", "class_name", "rad_id", "x_min", "y_min", "x_max", "y_max"]
 

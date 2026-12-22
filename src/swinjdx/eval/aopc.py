@@ -14,10 +14,11 @@ Implements Section 4 (M6-lite Addendum) and `configs/default.yaml` (`xai_eval.de
      invariant to sigmoid saturation.
 """
 from __future__ import annotations
-from typing import Callable, Sequence
+
+from collections.abc import Callable, Sequence
+
 import numpy as np
 from scipy.ndimage import gaussian_filter
-
 
 DEFAULT_MASK_STEPS_PCT = (0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100)
 
@@ -56,7 +57,7 @@ def build_masked_images_along_schedule(
 
     out_stack = np.empty((len(mask_steps_pct), 1, h, w), dtype=np.float32)
     for idx, pct in enumerate(mask_steps_pct):
-        k_cnt = int(round((float(pct) / 100.0) * n_pix))
+        k_cnt = round((float(pct) / 100.0) * n_pix)
         if mode == "deletion":
             cur = img_flat.copy()
             if k_cnt > 0:

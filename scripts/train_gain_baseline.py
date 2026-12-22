@@ -19,14 +19,13 @@ from typing import Any
 import numpy as np
 import timm
 import torch
-import torch.nn as nn
 import torch.nn.functional as F
+from torch import nn
 from torch.utils.data import DataLoader
 
 from swinjdx.data.chexlocalize import CheXlocalizeDataset
 from swinjdx.data.dataset import CXRDataset
 from swinjdx.eval.localization import evaluate_instance_localization
-from swinjdx.eval.stats import fast_roc_auc
 from swinjdx.losses.faithfulness import box_area_quantile_soft_dice_loss, soft_dice_tau_schedule
 from swinjdx.models.swin_jdx import to_nchw
 from swinjdx.training.trainer import (
@@ -52,7 +51,7 @@ def sample_outside_mask(gt_mask: np.ndarray, rng: np.random.Generator) -> np.nda
     if k == 0 or len(out_coords) == 0:
         return np.zeros_like(gt_bool, dtype=bool)
     k_eff = min(k, len(out_coords))
-    side = max(1, int(round(np.sqrt(k_eff))))
+    side = max(1, round(np.sqrt(k_eff)))
     for _ in range(40):
         y0 = int(rng.integers(0, max(1, h - side + 1)))
         x0 = int(rng.integers(0, max(1, w - side + 1)))
@@ -459,8 +458,8 @@ def evaluate_gain(
     return {
         "seed": int(args.seed),
         "vindr_test": {
-            "n_images": int(len(test_ds)),
-            "n_instances": int(len(v_rows)),
+            "n_images": len(test_ds),
+            "n_instances": len(v_rows),
             "powered8_macro_auroc": round(p8_auc, 5),
             "all14_macro_auroc": round(a14_auc, 5),
             "mean_miou_area": round(float(np.mean([r["miou_area"] for r in v_rows])), 5) if v_rows else None,
@@ -469,13 +468,13 @@ def evaluate_gain(
             "mean_prob_specificity": round(float(np.mean([r["prob_specificity"] for r in v_rows])), 5) if v_rows else None,
         },
         "chexlocalize_pixel": {
-            "n_instances": int(len(c_px)),
+            "n_instances": len(c_px),
             "mean_miou_area": round(float(np.mean([r["miou_area"] for r in c_px])), 5) if c_px else None,
             "mean_pointing_hr": round(float(np.mean([r["pointing_hr"] for r in c_px])), 5) if c_px else None,
             "ex_cardio_miou_area": round(float(np.mean([r["miou_area"] for r in c_px_nc])), 5) if c_px_nc else None,
         },
         "chexlocalize_box2box": {
-            "n_instances": int(len(c_bx)),
+            "n_instances": len(c_bx),
             "mean_miou_area": round(float(np.mean([r["miou_area"] for r in c_bx])), 5) if c_bx else None,
             "mean_pointing_hr": round(float(np.mean([r["pointing_hr"] for r in c_bx])), 5) if c_bx else None,
         },

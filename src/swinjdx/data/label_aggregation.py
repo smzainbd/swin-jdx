@@ -54,6 +54,7 @@ VinDr-CXR proper, that means the assumed reader count is wrong somewhere
 upstream and is worth investigating before trusting the labels.
 """
 from __future__ import annotations
+
 import pandas as pd
 
 

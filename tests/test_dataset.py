@@ -7,14 +7,15 @@ import json
 import os
 import sys
 import tempfile
+
 import numpy as np
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
 from swinjdx.data.dataset import (
     CXRDataset,
-    build_union_mask_and_area,
     apply_clinical_cxr_transform,
+    build_union_mask_and_area,
     resolve_image_path,
 )
 from swinjdx.utils.config import load_class_taxonomy
@@ -53,10 +54,10 @@ def test_clinical_transform_never_flips_horizontally():
 
     rng = np.random.default_rng(123)
     for _ in range(10):
-        aug_img, aug_mask, aug_area = apply_clinical_cxr_transform(
+        _aug_img, aug_mask, aug_area = apply_clinical_cxr_transform(
             img, mask, rng=rng, max_rot_deg=5.0, brightness_jitter=0.1, contrast_jitter=0.1
         )
-        ys, xs = np.where(aug_mask[0] > 0.5)
+        _ys, xs = np.where(aug_mask[0] > 0.5)
         # Center of mass must ALWAYS stay on the left side (x < 120), never flipped to x > 320
         assert float(xs.mean()) < 120.0, f"Horizontal flip detected! Mean x = {xs.mean()}"
         assert float(aug_area[0]) > 0.0

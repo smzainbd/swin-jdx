@@ -174,6 +174,7 @@ def main() -> None:
     chex_val_json = resolve_chexlocalize_val_json(args.chex_val_json)
 
     import torch
+
     from swinjdx.data.chexlocalize import CheXlocalizeDataset
     from swinjdx.data.dataset import CXRDataset
     from swinjdx.eval.attribution import (

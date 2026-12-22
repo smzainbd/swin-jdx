@@ -20,12 +20,11 @@ from __future__ import annotations
 import argparse
 import csv
 import os
+import zlib
 from pathlib import Path
 from typing import Any
-import zlib
 
 import numpy as np
-
 
 FORBIDDEN_DUA_COLUMNS = {
     "y_true",
@@ -120,6 +119,7 @@ def main() -> None:
     args = parser.parse_args()
 
     import torch
+
     from swinjdx.data.dataset import CXRDataset
     from swinjdx.eval.aopc import evaluate_instance_deletion_aopc
     from swinjdx.eval.attribution import (
@@ -269,7 +269,7 @@ def main() -> None:
                 "gradcam_miou_area": float(m_gc["miou_area_matched"]),
             }
             if args.run_aopc:
-                paired_seed = zlib.crc32(f"{image_id}:{c_int}".encode("utf-8")) & 0xFFFFFFFF
+                paired_seed = zlib.crc32(f"{image_id}:{c_int}".encode()) & 0xFFFFFFFF
                 aopc_res = evaluate_instance_deletion_aopc(
                     image_2d=img_2d,
                     heatmap_2d=dec["coupled_ig"]["heatmap"],

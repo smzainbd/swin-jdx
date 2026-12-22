@@ -10,7 +10,6 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from PIL import Image
 
 from swinjdx.data.chexlocalize import (
     CheXlocalizeDataset,
@@ -232,7 +231,7 @@ def run_human_benchmark(
             continue
         hb_dict = raw_hb.get(cxr_id, {})
         for c_idx, (v_name, aliases) in vindr_to_chex.items():
-            gt_rle = next((gt_dict[a] for a in aliases if a in gt_dict and gt_dict[a]), None)
+            gt_rle = next((gt_dict[a] for a in aliases if gt_dict.get(a)), None)
             if gt_rle is None:
                 continue
             gt_raw = decode_coco_rle(gt_rle)
@@ -241,7 +240,7 @@ def run_human_benchmark(
             orig_h, orig_w = gt_raw.shape
             gt_lb = letterbox_mask_2d(gt_raw, orig_w=orig_w, orig_h=orig_h, target_size=image_size) > 0.5
 
-            hb_rle = next((hb_dict[a] for a in aliases if a in hb_dict and hb_dict[a]), None)
+            hb_rle = next((hb_dict[a] for a in aliases if hb_dict.get(a)), None)
             if hb_rle is not None:
                 hb_raw = decode_coco_rle(hb_rle)
                 hb_lb = letterbox_mask_2d(hb_raw, orig_w=orig_w, orig_h=orig_h, target_size=image_size) > 0.5
@@ -261,7 +260,7 @@ def run_human_benchmark(
                 dist_map = distance_transform_edt(hb_lb)
                 py, px = np.unravel_index(int(np.argmax(dist_map)), dist_map.shape)
                 hit = 1.0 if gt_lb[py, px] else 0.0
-                cy, cx = int(round(float(np.mean(ys)))), int(round(float(np.mean(xs))))
+                cy, cx = round(float(np.mean(ys))), round(float(np.mean(xs)))
                 hit_centroid = 1.0 if gt_lb[cy, cx] else 0.0
             else:
                 hit = 0.0
@@ -427,7 +426,7 @@ def sample_outside_mask(gt_mask: np.ndarray, rng: np.random.Generator) -> np.nda
         return np.zeros_like(gt_bool, dtype=bool)
 
     k_eff = min(k, len(out_coords))
-    side = max(1, int(round(np.sqrt(k_eff))))
+    side = max(1, round(np.sqrt(k_eff)))
 
     # Try placing a contiguous square outside the box first so perturbation shape is comparable.
     for _ in range(40):
@@ -456,6 +455,7 @@ def run_gt_box_occlusion(
     out_dir: Path,
 ) -> dict[str, Any]:
     import torch
+
     from swinjdx.models.swin_jdx import SwinJDXLite
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")

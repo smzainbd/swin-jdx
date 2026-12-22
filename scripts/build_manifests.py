@@ -43,7 +43,6 @@ from swinjdx.data.resize_and_remap import remap_box, resize_and_pad_image
 from swinjdx.utils.config import load_class_taxonomy, load_config
 
 
-
 def load_reader_labels_as_long_df(labels_csv: Path, class_list: list[str]) -> pd.DataFrame:
     """
     Supports BOTH:
@@ -127,8 +126,8 @@ def split_image_ids(
     except Exception:  # noqa: BLE001
         rng = np.random.default_rng(seed)
         perm = rng.permutation(n).tolist()
-        n_tr = int(round(n * train_frac))
-        n_va = int(round(n * val_frac))
+        n_tr = round(n * train_frac)
+        n_va = round(n * val_frac)
         return perm[:n_tr], perm[n_tr : n_tr + n_va], perm[n_tr + n_va :]
 
 
@@ -269,7 +268,7 @@ def build_manifests(
     return {
         "n_total": len(all_ids),
         "splits": counts,
-        "n_consensus_boxes": int(len(consensus_df)),
+        "n_consensus_boxes": len(consensus_df),
         "images_already_letterboxed": already_lb,
         "restore_aspect_from_meta": restore_aspect,
     }

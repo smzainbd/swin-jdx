@@ -76,11 +76,11 @@ SCRIPTS_DIR = Path(__file__).resolve().parent
 if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
-from eval_full import fit_temperature_on_val  # noqa: E402
-from eval_controls import sample_outside_mask  # noqa: E402
-from make_paper_artifacts import _norm_heatmap, compute_spatial_mean_p3  # noqa: E402
-from eval_calibration_and_strata import compute_ece, format_p_floor  # noqa: E402
-from train_gain_baseline import GainSwinClassifier  # noqa: E402
+from eval_calibration_and_strata import compute_ece, format_p_floor
+from eval_controls import sample_outside_mask
+from eval_full import fit_temperature_on_val
+from make_paper_artifacts import _norm_heatmap, compute_spatial_mean_p3
+from train_gain_baseline import GainSwinClassifier
 
 OKABE = {
     "blue": "#0072B2",
@@ -247,7 +247,7 @@ def _fit_platt_1d(z_val: np.ndarray, y_val: np.ndarray) -> tuple[float, float]:
         clf = LogisticRegression(C=1e6, solver="lbfgs", max_iter=1000)
         clf.fit(z_arr.reshape(-1, 1), y_arr.astype(int))
         return float(clf.coef_[0, 0]), float(clf.intercept_[0])
-    except Exception:
+    except (ImportError, ValueError, RuntimeError):
         from scipy.optimize import minimize
 
         def nll(params: np.ndarray) -> float:
@@ -416,7 +416,7 @@ def run_gain_vs_m3_parity(
 
                 loc = evaluate_instance_localization(cam_up[c], gt_mask)
                 # Exact eval_full.py paired per-instance seed for random deletion control
-                paired_seed = zlib.crc32(f"{img_id}:{c}".encode("utf-8")) & 0xFFFFFFFF
+                paired_seed = zlib.crc32(f"{img_id}:{c}".encode()) & 0xFFFFFFFF
                 aopc = evaluate_instance_deletion_aopc(
                     image_2d=img_2d,
                     heatmap_2d=cam_up[c],
@@ -557,7 +557,7 @@ def run_gain_vs_m3_parity(
 
     vindr_paired = {
         "all_n896": {
-            "n_instances": int(len(v_merged)),
+            "n_instances": len(v_merged),
             "n_clusters": int(v_merged["image_id"].nunique()),
             "m3_cam_p5_miou": round(float(v_merged["m3_cam_p5_miou"].mean()), 5) if len(v_merged) else None,
             "gain_cam_p5_miou": round(float(v_merged["gain_cam_p5_miou"].mean()), 5) if len(v_merged) else None,
@@ -572,7 +572,7 @@ def run_gain_vs_m3_parity(
             "occ_spec_m3_minus_gain": _safe_cluster_stat(v_merged, "m3_occ_spec", "gain_occ_spec", n_resamples, 103),
         },
         "non_fixed_ex_cardio_aorta": {
-            "n_instances": int(len(v_non_fixed)),
+            "n_instances": len(v_non_fixed),
             "n_clusters": int(v_non_fixed["image_id"].nunique()),
             "m3_cam_p5_miou": round(float(v_non_fixed["m3_cam_p5_miou"].mean()), 5) if len(v_non_fixed) else None,
             "gain_cam_p5_miou": round(float(v_non_fixed["gain_cam_p5_miou"].mean()), 5) if len(v_non_fixed) else None,
@@ -600,7 +600,7 @@ def run_gain_vs_m3_parity(
         sub = v_merged[(v_merged["relative_box_area"] >= lo) & (v_merged["relative_box_area"] < hi)].copy()
         size_strata_gain_vs_m3.append({
             "size_bin": label,
-            "n_instances": int(len(sub)),
+            "n_instances": len(sub),
             "n_clusters": int(sub["image_id"].nunique()) if len(sub) else 0,
             "m3_cam_p5_miou": round(float(sub["m3_cam_p5_miou"].mean()), 4) if len(sub) else None,
             "gain_cam_p5_miou": round(float(sub["gain_cam_p5_miou"].mean()), 4) if len(sub) else None,
@@ -630,7 +630,7 @@ def run_gain_vs_m3_parity(
 
     chex_paired = {
         "pixel_mask_all": {
-            "n_instances": int(len(c_px)),
+            "n_instances": len(c_px),
             "n_clusters": int(c_px["image_id"].nunique()),
             "m3_cam_p5_miou": round(float(c_px["m3_cam_p5_miou"].mean()), 5) if len(c_px) else None,
             "gain_cam_p5_miou": round(float(c_px["gain_cam_p5_miou"].mean()), 5) if len(c_px) else None,
@@ -640,7 +640,7 @@ def run_gain_vs_m3_parity(
             "cam_p5_hr_m3_minus_gain": _safe_cluster_stat(c_px, "m3_cam_p5_hr", "gain_cam_p5_hr", n_resamples, 302),
         },
         "pixel_mask_ex_cardiomegaly": {
-            "n_instances": int(len(c_px_exc)),
+            "n_instances": len(c_px_exc),
             "n_clusters": int(c_px_exc["image_id"].nunique()),
             "m3_cam_p5_miou": round(float(c_px_exc["m3_cam_p5_miou"].mean()), 5) if len(c_px_exc) else None,
             "gain_cam_p5_miou": round(float(c_px_exc["gain_cam_p5_miou"].mean()), 5) if len(c_px_exc) else None,
@@ -649,7 +649,7 @@ def run_gain_vs_m3_parity(
             ),
         },
         "box2box_all": {
-            "n_instances": int(len(c_bx)),
+            "n_instances": len(c_bx),
             "n_clusters": int(c_bx["image_id"].nunique()),
             "m3_cam_p5_miou": round(float(c_bx["m3_cam_p5_miou"].mean()), 5) if len(c_bx) else None,
             "gain_cam_p5_miou": round(float(c_bx["gain_cam_p5_miou"].mean()), 5) if len(c_bx) else None,
@@ -1144,7 +1144,7 @@ def plot_fig5_qualitative_jiim(
                 alpha = np.where(hm_norm > 0.12, 0.55 * hm_norm + 0.15, 0.0)
                 last_hm = ax.imshow(hm_norm, cmap="inferno", alpha=alpha, vmin=0.0, vmax=1.0)
                 iou_v = miou_area_matched(hm_raw, gt_mask)
-                hr_v = int(round(pointing_hit_rate(hm_raw, gt_mask)))
+                hr_v = round(pointing_hit_rate(hm_raw, gt_mask))
                 ax.text(
                     0.5,
                     0.03,
@@ -1155,7 +1155,7 @@ def plot_fig5_qualitative_jiim(
                     fontsize=10.0,
                     fontweight="bold",
                     color="#111111",
-                    bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor="none", alpha=0.86),
+                    bbox={"boxstyle": "round,pad=0.22", "facecolor": "white", "edgecolor": "none", "alpha": 0.86},
                 )
             else:
                 ax.text(
@@ -1168,7 +1168,7 @@ def plot_fig5_qualitative_jiim(
                     fontsize=10.2,
                     fontweight="bold",
                     color="#111111",
-                    bbox=dict(boxstyle="round,pad=0.22", facecolor="white", edgecolor="none", alpha=0.86),
+                    bbox={"boxstyle": "round,pad=0.22", "facecolor": "white", "edgecolor": "none", "alpha": 0.86},
                 )
             ax.set_xticks([])
             ax.set_yticks([])

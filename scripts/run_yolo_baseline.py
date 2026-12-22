@@ -14,7 +14,6 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from PIL import Image
 
 from swinjdx.data.chexlocalize import CheXlocalizeDataset
 from swinjdx.data.dataset import CXRDataset
@@ -287,8 +286,8 @@ def evaluate_yolo(
 
     summary: dict[str, Any] = {
         "vindr_test": {
-            "n_images": int(len(ds_vindr)),
-            "n_instances": int(len(vindr_rows)),
+            "n_images": len(ds_vindr),
+            "n_instances": len(vindr_rows),
             "powered8_macro_auroc": round(pow8_auc, 5),
             "all14_macro_auroc": round(all14_auc, 5),
             "mean_miou_area": round(float(np.mean([r["miou_area"] for r in vindr_rows])), 5),
@@ -303,7 +302,7 @@ def evaluate_yolo(
         sub = [r for r in chex_rows if r["mode"] == mode]
         sub_nc = [r for r in sub if r["class_name"] != "Cardiomegaly"]
         summary[f"chexlocalize_{mode}"] = {
-            "n_instances": int(len(sub)),
+            "n_instances": len(sub),
             "mean_miou_area": round(float(np.mean([r["miou_area"] for r in sub])), 5),
             "mean_pixel_auprc": round(float(np.mean([r["pixel_auprc"] for r in sub])), 5),
             "mean_pointing_hr": round(float(np.mean([r["pointing_hr"] for r in sub])), 5),

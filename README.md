@@ -1,5 +1,9 @@
 # SwinJDX — Box-Guided Chest X-Ray Classification and Attribution Faithfulness Audit
 
+[![tests](https://github.com/smzainbd/swin-jdx/actions/workflows/tests.yml/badge.svg)](https://github.com/smzainbd/swin-jdx/actions/workflows/tests.yml)
+![python](https://img.shields.io/badge/python-3.10%2B-blue)
+[![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
 Reproducible PyTorch codebase for evaluating whether bounding-box guidance on intermediate chest radiograph feature maps improves post-hoc attribution localization and causal deletion faithfulness under zero-box-shot class hold-out (`Cardiomegaly` and `Pleural effusion`) and zero-shot cross-hospital domain shift (`CheXlocalize`), while maintaining multi-label classification macro-AUROC within a non-inferiority margin ($\delta_{\text{NI}} = -0.02$).
 
 ## Repository Layout
