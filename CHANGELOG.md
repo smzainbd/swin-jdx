@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.1.0] - 2026-12-24
+
+### Added
+- `scripts/v13_upgrade/`: five-block audit scripts (`block1_raopc_closure.py`, `block2_external_models_audit.py`, `block3_train_shuffled_boxes.py`, `block4_single_factor_ablations.py`, `block5_five_seed_runner.py`, `v13_common.py`).
+- `scripts/cmpb_eval/cmpb_eval_controls.py`: canonical v3 resumable evaluation script covering manifest anatomical predictability, cross-image permutation control, oracle-free localization metrics, thoracic-proxy-first deletion, and LayerNorm ablation backfill.
+- `notebooks/SwinJDX_CMPB_OneClick_Eval_Colab.ipynb` and `notebooks/SwinJDX_v13_Bulletproof_Upgrade_Colab.ipynb` (outputs stripped and blinding regex sanitized for clean redistribution).
+
+### Changed
+- Updated `MODEL_CARD.md` with 5-seed (`42, 1337, 2025, 7, 99`), shuffled-box negative-control, same-readout permutation, and thoracic-proxy-first deletion results while preserving the 3-seed confirmatory reference table.
+- Updated `README.md` with repository layout entries and CLI usage for `scripts/cmpb_eval/` and `scripts/v13_upgrade/`.
+- Resolved all Ruff checks across the newly added scripts so `ruff check src/ tests/ scripts/` exits with 0 errors.
+
 ## [1.0.1] - 2026-12-23
 
 ### Changed

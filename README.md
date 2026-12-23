@@ -23,7 +23,10 @@ Reproducible PyTorch codebase for evaluating whether bounding-box guidance on in
 | `src/swinjdx/eval/stats.py` | Image-clustered BCa bootstrap, fast DeLong tests, Holm step-down correction, and multi-seed aggregation |
 | `src/swinjdx/training/trainer.py` | Fixed-schedule training loop with mixed precision and deterministic seeding |
 | `src/swinjdx/utils/` | Configuration loader (`config.py`) and atomic checkpoint manager (`checkpoint.py`) |
-| `scripts/` | Training (`train.py`, `train_gain_baseline.py`), evaluation (`eval_full.py`, `eval_m7_chexlocalize.py`, `eval_parity_cam_p5.py`, `eval_controls.py`, `eval_calibration_and_strata.py`, `eval_gain_and_figures.py`), and table/figure generation (`make_tables.py`, `make_paper_artifacts.py`) |
+| `scripts/` | Core training (`train.py`, `train_gain_baseline.py`), evaluation (`eval_full.py`, `eval_m7_chexlocalize.py`, `eval_parity_cam_p5.py`, `eval_controls.py`, `eval_calibration_and_strata.py`, `eval_gain_and_figures.py`), and table/figure generation (`make_tables.py`, `make_paper_artifacts.py`) |
+| `scripts/v13_upgrade/` | Five-block audit suite: rAOPC curve decomposition (`block1_raopc_closure.py`), external TorchXRayVision audit (`block2_external_models_audit.py`), box-shuffled negative control (`block3_train_shuffled_boxes.py`), single-factor LayerNorm ablations (`block4_single_factor_ablations.py`), and 5-seed runner (`block5_five_seed_runner.py`, `v13_common.py`) |
+| `scripts/cmpb_eval/` | Manifest anatomical predictability, cross-image permutation control, oracle-free localization, thoracic-proxy-first deletion, and ablation backfill (`cmpb_eval_controls.py`) |
+| `notebooks/` | Colab setup (`00a_setup_vindr_dataset.ipynb`), 5-block upgrade (`SwinJDX_v13_Bulletproof_Upgrade_Colab.ipynb`), and one-click eval-only controls (`SwinJDX_CMPB_OneClick_Eval_Colab.ipynb`) |
 | `configs/` | Experiment configuration (`default.yaml`) and 14-class taxonomy mapping (`class_taxonomy.yaml`) |
 | `tests/` | 10 unit and invariant test suites covering data, models, losses, attribution, AOPC, and statistics |
 
@@ -38,7 +41,7 @@ make test
 pip install -e ".[train]"
 ```
 
-## Running Tests and Reproducing Tables
+## Running Tests, Audit Controls, and Reproducing Tables
 
 ```bash
 # Run all unit tests
@@ -49,7 +52,20 @@ make lint
 
 # Rebuild summary tables from saved per-image score CSVs
 make tables
+
+# Run CMPB eval-only controls (Stages 1-4: anatomical predictability,
+# cross-image permutation, thoracic-proxy-first deletion, ablation backfill)
+PYTHONPATH=src:scripts:scripts/v13_upgrade python3 scripts/cmpb_eval/cmpb_eval_controls.py \
+    --config configs/default.yaml \
+    --taxonomy configs/class_taxonomy.yaml \
+    --checkpoints-dir checkpoints \
+    --local-img-dir data/local_images \
+    --out-dir results/cmpb_eval
 ```
+
+For the 5-block audit suite (`scripts/v13_upgrade/block1_*.py` through `block5_*.py`), see `notebooks/SwinJDX_v13_Bulletproof_Upgrade_Colab.ipynb` for exact CLI arguments and resumable execution order.
+
+> **Double-blind review note:** For anonymous peer review, serve this repository via an anonymizing proxy (e.g., Anonymous GitHub) because the repository URL and Git commit history contain maintainer metadata.
 
 ## License and Dataset Compliance
 
