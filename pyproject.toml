@@ -4,13 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "swinjdx"
-version = "1.0.0"
+version = "1.1.0"
 description = "Box-guided chest X-ray classification and attribution faithfulness evaluation."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
 authors = [
-    { name = "Anonymous Authors" }
+    { name = "S M Zain" },
+    { name = "Mohammad Yazdi" }
 ]
 # Core lightweight dependencies (CPU-safe for preprocessing, statistics, and config)
 dependencies = [

@@ -1,10 +1,12 @@
-# SwinJDX — Box-Guided Chest X-Ray Classification and Attribution Faithfulness Audit
+# SwinJDX
+
+**Evaluating Anatomical Priors and Deletion Baselines in Explainable Chest X-Ray Classifiers**
 
 [![tests](https://github.com/smzainbd/swin-jdx/actions/workflows/tests.yml/badge.svg)](https://github.com/smzainbd/swin-jdx/actions/workflows/tests.yml)
 ![python](https://img.shields.io/badge/python-3.10%2B-blue)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Reproducible PyTorch codebase for evaluating whether bounding-box guidance on intermediate chest radiograph feature maps improves post-hoc attribution localization and causal deletion faithfulness under zero-box-shot class hold-out (`Cardiomegaly` and `Pleural effusion`) and zero-shot cross-hospital domain shift (`CheXlocalize`), while maintaining multi-label classification macro-AUROC within a non-inferiority margin ($\delta_{\text{NI}} = -0.02$).
+Reproducible PyTorch codebase for evaluating whether bounding-box guidance on intermediate chest radiograph feature maps improves post-hoc attribution localization and deletion-based faithfulness under zero-box-shot class hold-out (`Cardiomegaly` and `Pleural effusion`) and zero-shot cross-hospital domain shift (`CheXlocalize`), while maintaining multi-label classification macro-AUROC within a non-inferiority margin ($`\delta_{\mathrm{NI}} = -0.02`$).
 
 ## Repository Layout
 
@@ -65,7 +67,18 @@ PYTHONPATH=src:scripts:scripts/v13_upgrade python3 scripts/cmpb_eval/cmpb_eval_c
 
 For the 5-block audit suite (`scripts/v13_upgrade/block1_*.py` through `block5_*.py`), see `notebooks/SwinJDX_v13_Bulletproof_Upgrade_Colab.ipynb` for exact CLI arguments and resumable execution order.
 
-> **Double-blind review note:** For anonymous peer review, serve this repository via an anonymizing proxy (e.g., Anonymous GitHub) because the repository URL and Git commit history contain maintainer metadata.
+## Citation
+
+If you use this codebase in your research, please cite:
+
+```bibtex
+@misc{zain2026swinjdx,
+  author       = {Zain, S M and Yazdi, Mohammad},
+  title        = {Evaluating Anatomical Priors and Deletion Baselines in Explainable Chest X-Ray Classifiers},
+  year         = {2026},
+  howpublished = {\url{https://github.com/smzainbd/swin-jdx}}
+}
+```
 
 ## License and Dataset Compliance
 
